@@ -9,6 +9,7 @@ expected = {
     "lending_nullDatesDoNotCrash",
     "maintenance_insertUpdateDelete_respectOwnership",
     "inventoryCrudRespectsOwnershipAndNullableExpiry",
+    "authenticationRegistersHashesAndUpgradesLegacyAccounts",
 }
 passed = {case.attrib["name"] for case in suite.findall("testcase")
           if all(case.find(tag) is None for tag in ("skipped", "failure", "error"))}
