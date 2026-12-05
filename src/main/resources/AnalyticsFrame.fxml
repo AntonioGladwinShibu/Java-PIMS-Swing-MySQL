@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="analytics.AnalyticsFrame"
+            prefWidth="900" prefHeight="600" styleClass="module-root"
+            stylesheets="@modules.css">
+
+    <top>
+        <HBox styleClass="module-header" alignment="CENTER_LEFT" spacing="10">
+            <Label text="System Statistics" styleClass="module-title"/>
+            <Pane HBox.hgrow="ALWAYS"/>
+            <Button text="Close" onAction="#onClose" styleClass="secondary-button"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox spacing="18" styleClass="stats-panel" prefWidth="280">
+            <BorderPane.margin><Insets top="10" right="10" bottom="10" left="10"/></BorderPane.margin>
+            <Label text="Key Statistics" styleClass="stats-heading"/>
+
+            <GridPane hgap="15" vgap="18">
+                <Label text="Total Items" styleClass="stat-name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <Label fx:id="totalItemsLabel" text="0" styleClass="stat-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Items Lent Out" styleClass="stat-name" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <Label fx:id="lentItemsLabel" text="0" styleClass="stat-value, stat-lent" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Expired Items" styleClass="stat-name" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <Label fx:id="expiredItemsLabel" text="0" styleClass="stat-value, stat-expired" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Maintenance Due&#10;(30 days or overdue)" styleClass="stat-name" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <Label fx:id="maintenanceDueLabel" text="0" styleClass="stat-value, stat-maintenance" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Button text="Refresh Stats" onAction="#onRefresh" styleClass="primary-button"/>
+            <Label fx:id="lastUpdatedLabel" styleClass="summary-label"/>
+        </VBox>
+    </left>
+
+    <center>
+        <BarChart fx:id="statsChart" title="Real-Time Overview" legendVisible="false" animated="false">
+            <BorderPane.margin><Insets top="10" right="10" bottom="10"/></BorderPane.margin>
+            <xAxis>
+                <CategoryAxis label="Statistic" animated="false"/>
+            </xAxis>
+            <yAxis>
+                <NumberAxis fx:id="countAxis" label="Number of items" animated="false"/>
+            </yAxis>
+        </BarChart>
+    </center>
+</BorderPane>
