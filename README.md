@@ -21,7 +21,7 @@ Connectivity,JDBC (Java Database Connectivity),Used by the DBConnection class to
 Follow these steps to get the PIMS application running locally.
 
 Prerequisites
-Java Development Kit (JDK): Ensure JDK 8 or newer is installed.
+Java Development Kit (JDK): Use JDK 21 and Maven (Java sources target Java 17).
 
 MySQL Server: A running instance of MySQL (local or remote).
 
@@ -35,56 +35,51 @@ Log in to your MySQL environment (e.g., using MySQL Workbench or the command lin
 Create the database:
 CREATE DATABASE personal_inventory;
 USE personal_inventory;
-Ensure your DBConnection.java file reflects your MySQL credentials:
-private static final String URL = "jdbc:mysql://localhost:3306/personal_inventory";
-private static final String USER = "root"; // CHANGE THIS
-private static final String PASS = "Anto@2930"; // CHANGE THIS
+Configure the environment variables `PIMS_DB_URL` (defaults to localhost), `PIMS_DB_USER` (defaults to root), and `PIMS_DB_PASSWORD` (required; may be empty for local development). Do not commit passwords.
 Execute the following SQL schema creation commands:
 -- 1. Users Table (for Authentication)
 CREATE TABLE users (
-    user_id INT AUTO_INCREMENT PRIMARY KEY,
-    username VARCHAR(50) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL -- IMPORTANT: Should be hashed in production!
+user_id INT AUTO_INCREMENT PRIMARY KEY,
+username VARCHAR(50) NOT NULL UNIQUE,
+password VARCHAR(255) NOT NULL -- IMPORTANT: Should be hashed in production!
 );
 
 -- 2. Items Table (Main Inventory Data)
 CREATE TABLE items (
-    item_id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    item_name VARCHAR(255) NOT NULL,
-    category VARCHAR(100),
-    purchase_date DATE,
-    expiry_date DATE NULL, -- Allows N/A
-    quantity INT DEFAULT 1,
-    condition_status VARCHAR(50),
-    FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+item_id INT AUTO_INCREMENT PRIMARY KEY,
+user_id INT NOT NULL,
+item_name VARCHAR(255) NOT NULL,
+category VARCHAR(100),
+purchase_date DATE,
+expiry_date DATE NULL, -- Allows N/A
+quantity INT DEFAULT 1,
+condition_status VARCHAR(50),
+FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
 );
 
 -- 3. Maintenance Table
 CREATE TABLE maintenance (
-    maintenance_id INT AUTO_INCREMENT PRIMARY KEY,
-    item_id INT NOT NULL,
-    last_maintenance DATE,
-    next_maintenance DATE,
-    notes TEXT,
-    FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
+maintenance_id INT AUTO_INCREMENT PRIMARY KEY,
+item_id INT NOT NULL,
+last_maintenance DATE,
+next_maintenance DATE,
+notes TEXT,
+FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
 );
 
 -- 4. Lending Table
 CREATE TABLE lending (
-    lending_id INT AUTO_INCREMENT PRIMARY KEY,
-    item_id INT NOT NULL,
-    person_name VARCHAR(255),
-    date_lent DATE,
-    due_date DATE,
-    return_status VARCHAR(20) DEFAULT 'Pending',
-    FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
+lending_id INT AUTO_INCREMENT PRIMARY KEY,
+item_id INT NOT NULL,
+person_name VARCHAR(255),
+date_lent DATE,
+due_date DATE,
+return_status VARCHAR(20) DEFAULT 'Pending',
+FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
 );
 Step 2: Running the Application
-Compile all the Java files (e.g., using javac *.java if they are all in the root directory, or use an IDE like IntelliJ/Eclipse).
+Run `mvn clean test` and then `mvn javafx:run` from the project root. The application is temporarily hybrid Swing/JavaFX while Member A migrates the remaining screens.
 
-Run the main class:
-java Main
 The Login Frame will appear. If you are a new user, click "✍️ Sign Up" first.
 🤝 Project Structure
 The project follows a modular structure where each major function has its own Java Swing Frame:
