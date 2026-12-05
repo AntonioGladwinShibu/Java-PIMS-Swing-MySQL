@@ -34,3 +34,12 @@ Use JDK 21 and Maven, with `schema.sql` imported into a disposable MySQL databas
 - `mvn javafx:run` — temporary hybrid application, not yet final JavaFX app.
 
 Suggested commit: `refactor: establish inventory backend and shared JDBC infrastructure`.
+
+## Batch 1.5 — Advanced CI
+
+- Acceptance review: uploaded source matches Batch 1 reference ignoring whitespace, except missing ConnectionProvider contract comment (restored), heading and IDE metadata. User reports initial CI passed; actual run logs not supplied.
+- CI-A-01: JaCoCo 0.8.12 agent and verify-phase reports; no arbitrary coverage threshold before baseline measurement.
+- CI-A-02: MySQL 8.4 ephemeral service, schema initialization, non-root test user, integration opt-in enabled. Test credentials are disposable CI-only literals, never production credentials.
+- CI-A-03: report guard rejects missing/skipped/failed repository tests and missing/empty coverage.
+- CI-A-04: optional SonarQube Server analysis with quality gate on default-branch pushes, enabled only after configuring server and token. Not a required PR gate yet.
+- No business logic or schema changed. Maven, Docker and MySQL unavailable in review environment; live CI and SonarQube verification pending.

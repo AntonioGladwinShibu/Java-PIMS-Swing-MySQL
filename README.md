@@ -95,3 +95,10 @@ DBConnection.java: Handles all database connection pooling and details.
 AppConstants.java: Defines application-wide UI constants (colors, fonts).
 
 InventoryFrame.java, LendingFrame.java, MaintenanceFrame.java, AnalyticsFrame.java: The core functional modules.
+
+
+## Advanced CI (Batch 1.5)
+
+Run `mvn clean verify` to produce `target/site/jacoco/index.html` and `jacoco.xml`. Local database tests are opt-in; CI runs all four against an isolated MySQL 8.4 service initialized from `schema.sql`. CI publishes `test-reports` and `coverage-report`.
+
+Optional SonarQube Server: create a project on a server reachable from GitHub-hosted runners, set repository secret `SONAR_TOKEN` and variables `SONAR_HOST_URL`, `SONAR_PROJECT_KEY`, and `SONAR_ENABLED=true`. Analysis runs on pushes to the default branch and waits for the configured quality gate. Do not use a localhost URL for hosted runners. Leave disabled until the server is configured. See `docs/devops/batch1.5.md`.
