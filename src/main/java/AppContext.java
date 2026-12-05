@@ -1,4 +1,6 @@
 import analytics.AnalyticsFrame;
+import inventory.InventoryServiceImpl;
+import inventory.JdbcItemRepo;
 import analytics.AnalyticsService;
 import lending.JdbcLendingRepo;
 import lending.LendingFrame;
@@ -9,23 +11,22 @@ import maintenance.MaintenanceService;
 import common.ConnectionProvider;
 import common.DataChangeNotifier;
 import common.DataSubject;
-import common.InventoryService;
 import java.util.function.IntSupplier;
 
 public final class AppContext{
     private static AppContext instance;
     private final DataSubject dataChanges;
-    private final InventoryService inventoryService;
+    private final InventoryServiceImpl inventoryService;
     private final LendingService lendingService;
     private final MaintenanceService maintenanceService;
     private final AnalyticsService analyticsService;
     private final IntSupplier currentUser;
 
     private AppContext(){
-        ConnectionProvider connections=DBConnection.getInstance()::getConnection;
+        ConnectionProvider connections=DBConnection::getConnection;
         this.dataChanges=new DataChangeNotifier();
         this.currentUser=AppContext::loggedInUserId;
-        this.inventoryService=new InventoryServiceImpl(connections);
+        this.inventoryService=new InventoryServiceImpl(new JdbcItemRepo(connections), dataChanges);
         this.lendingService=new LendingService(new JdbcLendingRepo(connections), inventoryService, dataChanges);
         this.maintenanceService=new MaintenanceService(new JdbcMaintenanceRepo(connections), inventoryService, dataChanges);
         this.analyticsService=new AnalyticsService(inventoryService, lendingService, maintenanceService);
@@ -53,7 +54,7 @@ public final class AppContext{
     public DataSubject getDataChanges(){
         return dataChanges;
     }
-    public InventoryService getInventoryService(){
+    public InventoryServiceImpl getInventoryService(){
         return inventoryService;
     }
     public LendingService getLendingService(){

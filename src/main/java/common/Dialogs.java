@@ -18,7 +18,7 @@ public final class Dialogs{
     public static void databaseError(DataAccessException e){
         e.printStackTrace();
         String details=e.getCause()!=null?e.getCause().getMessage():"";
-        error("Database error",e.getMessage()+"\n\nCheck that the MySQL service is running and that db.properties is correct."+(details == null || details.isBlank() ? "" : "\n\nDetails: " + details));
+        error("Database error",e.getMessage()+"\n\nCheck that the MySQL service is running and that PIMS_DB_URL, PIMS_DB_USER and PIMS_DB_PASSWORD are correct."+(details == null || details.isBlank() ? "" : "\n\nDetails: " + details));
     }
     public static boolean confirm(String title, String message){
         Alert alert=new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.YES, ButtonType.NO);

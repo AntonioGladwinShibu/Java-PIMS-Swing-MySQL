@@ -36,8 +36,7 @@ public class JdbcLendingRepo implements LendingRepo{
     }
     @Override
     public List<Lending> findAllByUser(int userId){
-        try {
-            Connection connection = connections.getConnection();
+        try (Connection connection = connections.getConnection()) {
             try (PreparedStatement statement = connection.prepareStatement(FIND_ALL_BY_USER)){
                 statement.setInt(1, userId);
                 try (ResultSet rs = statement.executeQuery()) {
@@ -55,8 +54,7 @@ public class JdbcLendingRepo implements LendingRepo{
 
     @Override
     public Optional<Lending> findByIdAndUser(int lendingId, int userId){
-        try {
-            Connection connection = connections.getConnection();
+        try (Connection connection = connections.getConnection()) {
             try (PreparedStatement statement = connection.prepareStatement(FIND_BY_ID_AND_USER)) {
                 statement.setInt(1, lendingId);
                 statement.setInt(2, userId);
@@ -70,8 +68,7 @@ public class JdbcLendingRepo implements LendingRepo{
     }
     @Override
     public Lending insert(Lending lending){
-        try {
-            Connection connection=connections.getConnection();
+        try (Connection connection = connections.getConnection()) {
             try (PreparedStatement statement=connection.prepareStatement(INSERT, Statement.RETURN_GENERATED_KEYS)) {
                 statement.setInt(1, lending.getItemId());
                 statement.setString(2, lending.getPersonName());
@@ -92,8 +89,7 @@ public class JdbcLendingRepo implements LendingRepo{
     }
     @Override
     public boolean markReturned(int lendingId, int userId){
-        try {
-            Connection connection=connections.getConnection();
+        try (Connection connection = connections.getConnection()) {
             try (PreparedStatement statement=connection.prepareStatement(MARK_RETURNED)){
                 statement.setString(1,LendingStatus.RETURNED.getDatabaseValue());
                 statement.setInt(2,lendingId);

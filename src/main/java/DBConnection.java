@@ -1,33 +1,18 @@
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import javax.swing.JOptionPane;
 
-public class DBConnection {
-    private static final String URL = "jdbc:mysql://localhost:3306/personal_inventory"; 
-    private static final String USER = "root"; 
-    private static final String PASS = "Pims@2026"; 
+/** Opens a new connection per request; callers own and close it. */
+public final class DBConnection {
+    private DBConnection() { }
 
-    public static Connection getConnection() {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-            return DriverManager.getConnection(URL, USER, PASS);
-        } catch (ClassNotFoundException e) {
-            JOptionPane.showMessageDialog(null, "MySQL Driver not found! (Check JAR reference)", "DB Error", JOptionPane.ERROR_MESSAGE);
-            return null;
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "CONNECTION FAILED. Check MySQL service (Port 3306) and password.\nError: " + e.getMessage(), "DB Error", JOptionPane.ERROR_MESSAGE);
-            return null;
+    public static Connection getConnection() throws SQLException {
+        String url = System.getenv().getOrDefault("PIMS_DB_URL", "jdbc:mysql://localhost:3306/personal_inventory");
+        String user = System.getenv().getOrDefault("PIMS_DB_USER", "root");
+        String password = System.getenv("PIMS_DB_PASSWORD");
+        if (password == null) {
+            throw new SQLException("Set PIMS_DB_PASSWORD before connecting to MySQL (empty is allowed).");
         }
-    }
-
-    public static void closeConnection(Connection conn) {
-        if (conn != null) {
-            try {
-                conn.close();
-            } catch (SQLException e) {
-                // Ignore
-            }
-        }
+        return DriverManager.getConnection(url, user, password);
     }
 }
