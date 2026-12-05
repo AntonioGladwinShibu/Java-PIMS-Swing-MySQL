@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 
 @EnabledIfEnvironmentVariable(named="PIMS_DB_IT", matches="true")
@@ -106,6 +108,43 @@ class JdbcRepositoriesTest{
         assertFalse(repo.delete(saved.getItemId(), otherUser));
         assertTrue(repo.delete(saved.getItemId(), me));
         assertTrue(repo.findByIdAndUser(saved.getItemId(), me).isEmpty());
+    }
+    @Test
+    void authenticationRegistersHashesAndUpgradesLegacyAccounts() throws SQLException {
+        auth.JdbcUserRepo repo = new auth.JdbcUserRepo(connections);
+        auth.UserSession session = new auth.UserSession();
+        auth.AuthService service = new auth.AuthService(repo, new auth.Pbkdf2PasswordHasher(), session);
+        String username = "it_auth_" + System.nanoTime();
+        String password = "integration password";
+        try {
+            service.register(username, password);
+            auth.User user = repo.findByUsername(username).orElseThrow();
+            assertNotEquals(password, user.getStoredCredential());
+            assertFalse(service.login(username, "wrong"));
+            assertTrue(service.login(username, password));
+            assertEquals(user.getUserId(), session.requireUserId());
+            assertThrows(common.ValidationException.class, () -> service.register(username, password));
+            session.clear();
+            String legacyUsername;
+            try (Connection c = connection(); PreparedStatement s = c.prepareStatement("SELECT username FROM users WHERE user_id=?")) {
+                s.setInt(1, me);
+                try (ResultSet rows = s.executeQuery()) {
+                    assertTrue(rows.next());
+                    legacyUsername = rows.getString(1);
+                }
+            }
+            assertTrue(service.login(legacyUsername, "test"));
+            assertEquals(me, session.requireUserId());
+            assertTrue(repo.findByUsername(legacyUsername).orElseThrow().getStoredCredential().startsWith(auth.Pbkdf2PasswordHasher.PREFIX));
+            session.clear();
+            assertTrue(service.login(legacyUsername, "test"));
+        } finally {
+            session.clear();
+            try (Connection c = connection(); PreparedStatement s = c.prepareStatement("DELETE FROM users WHERE username=?")) {
+                s.setString(1, username);
+                s.executeUpdate();
+            }
+        }
     }
     private Connection connection() throws SQLException{
         return connections.getConnection();

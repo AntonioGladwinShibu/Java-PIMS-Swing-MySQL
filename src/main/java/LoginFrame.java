@@ -1,12 +1,13 @@
 import javax.swing.*;
 import java.awt.*;
-import java.sql.*;
+import common.DataAccessException;
+import common.ValidationException;
+import java.util.Arrays;
 
 public class LoginFrame extends JFrame implements AppConstants {
     private JTextField usernameField;
     private JPasswordField passwordField;
 
-    public static int currentUserId = -1;
 
     public LoginFrame() {
         setTitle("🔑 PIMS Login");
@@ -40,7 +41,7 @@ public class LoginFrame extends JFrame implements AppConstants {
         buttonPanel.setBackground(BACKGROUND_COLOR);
         JButton loginBtn = createThemedButton("🔑 Login");
         JButton signupBtn = createThemedButton("✍️ Sign Up");
-        
+
         buttonPanel.add(loginBtn);
         buttonPanel.add(signupBtn);
 
@@ -48,13 +49,10 @@ public class LoginFrame extends JFrame implements AppConstants {
 
         loginBtn.addActionListener(e -> authenticate());
         signupBtn.addActionListener(e -> new SignupFrame().setVisible(true));
-        
-        // Expert Improvement #1: Security Note
-        JOptionPane.showMessageDialog(this, 
-            "NOTE FOR VIVA:\nCredentials are compared in plain text for demonstration purposes. In production, passwords must be securely hashed (e.g., using BCrypt).", 
-            "Security Notice", JOptionPane.WARNING_MESSAGE);
+
+
     }
-    
+
     private JButton createThemedButton(String text) {
         JButton button = new JButton(text);
         button.setBackground(PRIMARY_COLOR);
@@ -65,32 +63,21 @@ public class LoginFrame extends JFrame implements AppConstants {
     }
 
     private void authenticate() {
-        String username = usernameField.getText();
-        String password = new String(passwordField.getPassword());
-        
-        String sql = "SELECT user_id, password FROM users WHERE username = ?";
-        
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            pstmt.setString(1, username);
-            ResultSet rs = pstmt.executeQuery();
-
-            if (rs.next()) {
-                String storedPassword = rs.getString("password");
-                
-                if (password.equals(storedPassword)) { 
-                    currentUserId = rs.getInt("user_id");
-                    new DashboardFrame().setVisible(true);
-                    this.dispose();
-                } else {
-                    JOptionPane.showMessageDialog(this, "Invalid Password.", "Login Failed", JOptionPane.ERROR_MESSAGE);
-                }
+        char[] chars = passwordField.getPassword();
+        try {
+            if (AppContext.getInstance().getAuthService().login(usernameField.getText(), new String(chars))) {
+                new DashboardFrame().setVisible(true);
+                dispose();
             } else {
-                JOptionPane.showMessageDialog(this, "User not found.", "Login Failed", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Invalid username or password.", "Login Failed", JOptionPane.ERROR_MESSAGE);
             }
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Database Error during login.", "DB Error", JOptionPane.ERROR_MESSAGE);
+        } catch (ValidationException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Login Failed", JOptionPane.ERROR_MESSAGE);
+        } catch (DataAccessException | IllegalStateException e) {
+            JOptionPane.showMessageDialog(this, "Authentication unavailable. Check database configuration.", "Login Failed", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            Arrays.fill(chars, '\0');
+            passwordField.setText("");
         }
     }
 }
