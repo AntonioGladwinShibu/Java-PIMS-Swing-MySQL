@@ -1,9 +1,9 @@
 package analytics;
-import shared.DataAccessException;
-import shared.DataChange;
-import shared.DataObserver;
-import shared.DataSubject;
-import shared.Dialogs;
+import common.DataAccessException;
+import common.DataChange;
+import common.DataObserver;
+import common.DataSubject;
+import common.Dialogs;
 import javafx.fxml.FXML;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.NumberAxis;

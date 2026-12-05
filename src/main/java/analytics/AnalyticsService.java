@@ -1,8 +1,8 @@
 package analytics;
 import lending.LendingService;
 import maintenance.MaintenanceService;
-import shared.InventoryService;
-import shared.Item;
+import common.InventoryService;
+import common.Item;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;

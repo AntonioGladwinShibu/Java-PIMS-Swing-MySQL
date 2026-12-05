@@ -1,4 +1,4 @@
-import shared.Dialogs;
+import common.Dialogs;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;

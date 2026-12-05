@@ -1,25 +1,25 @@
 package lending;
-import shared.DataChange;
-import shared.DataSubject;
-import shared.InventoryService;
-import shared.Item;
-import shared.ValidationException;
+import common.DataChange;
+import common.DataSubject;
+import common.InventoryService;
+import common.Item;
+import common.ValidationException;
 import java.time.LocalDate;
 import java.util.List;
 
 public class LendingService{
     public static final int MAX_PERSON_NAME_LENGTH = 255;
-    private final LendingRepository lendingRepository;
+    private final LendingRepo LendingRepo;
     private final InventoryService inventoryService;
     private final DataSubject dataChanges;
 
-    public LendingService(LendingRepository lendingRepository, InventoryService inventoryService, DataSubject dataChanges){
-        this.lendingRepository=lendingRepository;
+    public LendingService(LendingRepo LendingRepo, InventoryService inventoryService, DataSubject dataChanges){
+        this.LendingRepo=LendingRepo;
         this.inventoryService=inventoryService;
         this.dataChanges=dataChanges;
     }
     public List<Lending> getLendings(int userId){
-        return lendingRepository.findAllByUser(userId);
+        return LendingRepo.findAllByUser(userId);
     }
     public Lending lendItem(int userId, Integer itemId, String personName, LocalDate dateLent, LocalDate dueDate){
         if (itemId==null) {
@@ -44,22 +44,22 @@ public class LendingService{
         Item item = inventoryService.getItemById(userId, itemId).orElseThrow(() -> new ValidationException("This item was not found in your inventory."));
         Lending newLending = new Lending(0, item.getItemId(), item.getName(), person,
                 dateLent, dueDate, LendingStatus.PENDING);
-        Lending saved = lendingRepository.insert(newLending);
+        Lending saved = LendingRepo.insert(newLending);
         dataChanges.notifyObservers(DataChange.LENDING);
         return saved;
     }
     public void markAsReturned(int userId, int lendingId){
-        Lending lending = lendingRepository.findByIdAndUser(lendingId, userId).orElseThrow(() -> new ValidationException("This lending record was not found."));
+        Lending lending = LendingRepo.findByIdAndUser(lendingId, userId).orElseThrow(() -> new ValidationException("This lending record was not found."));
         if (!lending.isPending()) {
             throw new ValidationException("This item has already been marked as returned.");
         }
-        if (!lendingRepository.markReturned(lendingId, userId)) {
+        if (!LendingRepo.markReturned(lendingId, userId)) {
             throw new ValidationException("The record could not be updated. Please refresh and try again.");
         }
         dataChanges.notifyObservers(DataChange.LENDING);
     }
     public int countItemsCurrentlyLent(int userId){
-        return (int) lendingRepository.findAllByUser(userId).stream()
+        return (int) LendingRepo.findAllByUser(userId).stream()
                 .filter(Lending::isPending)
                 .map(Lending::getItemId)
                 .distinct()

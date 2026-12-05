@@ -1,15 +1,15 @@
 import analytics.AnalyticsFrame;
 import analytics.AnalyticsService;
-import lending.JdbcLendingRepository;
+import lending.JdbcLendingRepo;
 import lending.LendingFrame;
 import lending.LendingService;
-import maintenance.JdbcMaintenanceRepository;
+import maintenance.JdbcMaintenanceRepo;
 import maintenance.MaintenanceFrame;
 import maintenance.MaintenanceService;
-import shared.ConnectionProvider;
-import shared.DataChangeNotifier;
-import shared.DataSubject;
-import shared.InventoryService;
+import common.ConnectionProvider;
+import common.DataChangeNotifier;
+import common.DataSubject;
+import common.InventoryService;
 import java.util.function.IntSupplier;
 
 public final class AppContext{
@@ -26,8 +26,8 @@ public final class AppContext{
         this.dataChanges=new DataChangeNotifier();
         this.currentUser=AppContext::loggedInUserId;
         this.inventoryService=new InventoryServiceImpl(connections);
-        this.lendingService=new LendingService(new JdbcLendingRepository(connections), inventoryService, dataChanges);
-        this.maintenanceService=new MaintenanceService(new JdbcMaintenanceRepository(connections), inventoryService, dataChanges);
+        this.lendingService=new LendingService(new JdbcLendingRepo(connections), inventoryService, dataChanges);
+        this.maintenanceService=new MaintenanceService(new JdbcMaintenanceRepo(connections), inventoryService, dataChanges);
         this.analyticsService=new AnalyticsService(inventoryService, lendingService, maintenanceService);
     }
     public static synchronized AppContext getInstance(){

@@ -1,9 +1,9 @@
 package maintenance;
-import shared.DataChange;
-import shared.DataSubject;
-import shared.InventoryService;
-import shared.Item;
-import shared.ValidationException;
+import common.DataChange;
+import common.DataSubject;
+import common.InventoryService;
+import common.Item;
+import common.ValidationException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -14,38 +14,38 @@ import java.util.stream.Collectors;
 public class MaintenanceService{
     public static final int REMINDER_WINDOW_DAYS=30;
     private static final Comparator<Maintenance> MOST_RECENT_FIRST = Comparator.comparing(Maintenance::getLastMaintenance, Comparator.nullsFirst(Comparator.<LocalDate>naturalOrder())).thenComparingInt(Maintenance::getMaintenanceId).reversed();
-    private final MaintenanceRepository maintenanceRepository;
+    private final MaintenanceRepo MaintenanceRepo;
     private final InventoryService inventoryService;
     private final DataSubject dataChanges;
     private final Clock clock;
-    public MaintenanceService(MaintenanceRepository maintenanceRepository, InventoryService inventoryService, DataSubject dataChanges){
-        this(maintenanceRepository, inventoryService, dataChanges, Clock.systemDefaultZone());
+    public MaintenanceService(MaintenanceRepo MaintenanceRepo, InventoryService inventoryService, DataSubject dataChanges){
+        this(MaintenanceRepo, inventoryService, dataChanges, Clock.systemDefaultZone());
     }
-    public MaintenanceService(MaintenanceRepository maintenanceRepository, InventoryService inventoryService, DataSubject dataChanges, Clock clock){
-        this.maintenanceRepository=maintenanceRepository;
+    public MaintenanceService(MaintenanceRepo MaintenanceRepo, InventoryService inventoryService, DataSubject dataChanges, Clock clock){
+        this.MaintenanceRepo=MaintenanceRepo;
         this.inventoryService=inventoryService;
         this.dataChanges=dataChanges;
         this.clock=clock;
     }
     public List<Maintenance> getRecords(int userId) {
-        return maintenanceRepository.findAllByUser(userId);
+        return MaintenanceRepo.findAllByUser(userId);
     }
     public Maintenance addRecord(int userId, Integer itemId, LocalDate lastMaintenance, LocalDate nextMaintenance, String notes){
         Maintenance record=validate(userId,0, itemId, lastMaintenance, nextMaintenance, notes);
-        Maintenance saved=maintenanceRepository.insert(record);
+        Maintenance saved=MaintenanceRepo.insert(record);
         dataChanges.notifyObservers(DataChange.MAINTENANCE);
         return saved;
     }
     public void updateRecord(int userId, int maintenanceId, Integer itemId, LocalDate lastMaintenance, LocalDate nextMaintenance, String notes){
-        maintenanceRepository.findByIdAndUser(maintenanceId, userId).orElseThrow(() -> new ValidationException("This maintenance record was not found."));
+        MaintenanceRepo.findByIdAndUser(maintenanceId, userId).orElseThrow(() -> new ValidationException("This maintenance record was not found."));
         Maintenance record=validate(userId, maintenanceId, itemId, lastMaintenance, nextMaintenance, notes);
-        if (!maintenanceRepository.update(record, userId)) {
+        if (!MaintenanceRepo.update(record, userId)) {
             throw new ValidationException("The record could not be updated. Please refresh and try again.");
         }
         dataChanges.notifyObservers(DataChange.MAINTENANCE);
     }
     public void deleteRecord(int userId, int maintenanceId){
-        if (!maintenanceRepository.delete(maintenanceId,userId)){
+        if (!MaintenanceRepo.delete(maintenanceId,userId)){
             throw new ValidationException("This maintenance record was not found.");
         }
         dataChanges.notifyObservers(DataChange.MAINTENANCE);
@@ -53,7 +53,7 @@ public class MaintenanceService{
     public List<Maintenance> getReminders(int userId){
         LocalDate limit=today().plusDays(REMINDER_WINDOW_DAYS);
         Map<Integer, Maintenance> latestPerItem=new LinkedHashMap<>();
-        maintenanceRepository.findAllByUser(userId).stream().sorted(MOST_RECENT_FIRST).forEach(record->latestPerItem.putIfAbsent(record.getItemId(),record));
+        MaintenanceRepo.findAllByUser(userId).stream().sorted(MOST_RECENT_FIRST).forEach(record->latestPerItem.putIfAbsent(record.getItemId(),record));
         return latestPerItem.values().stream().filter(record -> record.getNextMaintenance() != null)
                 .filter(record -> !record.getNextMaintenance().isAfter(limit))
                 .sorted(Comparator.comparing(Maintenance::getNextMaintenance))

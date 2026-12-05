@@ -1,7 +1,7 @@
 package maintenance;
-import shared.ConnectionProvider;
-import shared.DataAccessException;
-import shared.JdbcDates;
+import common.ConnectionProvider;
+import common.DataAccessException;
+import common.JdbcDates;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Optional;
 public class JdbcMaintenanceRepo implements MaintenanceRepo{
     private static final String SELECT_COLUMNS="SELECT m.maintenance_id, m.item_id, i.item_name, m.last_maintenance, m.next_maintenance, m.notes "+"FROM maintenance m JOIN items i ON m.item_id=i.item_id ";
-    private static final String FIND_ALL_BY_USER=SELECT_COLUMNS+"WHERE i.user_id=?ORDER BY m.maintenance_id";
-    private static final String FIND_BY_ID_AND_USER=SELECT_COLUMNS+"WHERE m.maintenance_id=?AND i.user_id = ?";
+    private static final String FIND_ALL_BY_USER=SELECT_COLUMNS+"WHERE i.user_id= ? ORDER BY m.maintenance_id";
+    private static final String FIND_BY_ID_AND_USER=SELECT_COLUMNS+"WHERE m.maintenance_id = ? AND i.user_id = ?";
     private static final String INSERT="INSERT INTO maintenance (item_id, last_maintenance, next_maintenance, notes) VALUES (?, ?, ?, ?)";
     private static final String UPDATE="UPDATE maintenance SET item_id=?, last_maintenance = ?, next_maintenance = ?, notes = ? "
                     +"WHERE maintenance_id = ? "

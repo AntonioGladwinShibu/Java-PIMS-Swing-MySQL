@@ -1,7 +1,7 @@
 package lending;
-import shared.ConnectionProvider;
-import shared.DataAccessException;
-import shared.JdbcDates;
+import common.ConnectionProvider;
+import common.DataAccessException;
+import common.JdbcDates;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
