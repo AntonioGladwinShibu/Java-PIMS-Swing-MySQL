@@ -41,7 +41,7 @@ Execute the following SQL schema creation commands:
 CREATE TABLE users (
 user_id INT AUTO_INCREMENT PRIMARY KEY,
 username VARCHAR(50) NOT NULL UNIQUE,
-password VARCHAR(255) NOT NULL -- IMPORTANT: Should be hashed in production!
+password VARCHAR(255) NOT NULL -- Salted password hash; legacy accounts upgrade on login.
 );
 
 -- 2. Items Table (Main Inventory Data)
@@ -90,7 +90,7 @@ LoginFrame.java / SignupFrame.java: Handles user authentication and registration
 
 DashboardFrame.java: The central navigation hub.
 
-DBConnection.java: Handles all database connection pooling and details.
+DBConnection.java: Opens a fresh JDBC connection for each repository operation.
 
 AppConstants.java: Defines application-wide UI constants (colors, fonts).
 
@@ -99,6 +99,10 @@ InventoryFrame.java, LendingFrame.java, MaintenanceFrame.java, AnalyticsFrame.ja
 
 ## Advanced CI (Batch 1.5)
 
-Run `mvn clean verify` to produce `target/site/jacoco/index.html` and `jacoco.xml`. Local database tests are opt-in; CI runs all four against an isolated MySQL 8.4 service initialized from `schema.sql`. CI publishes `test-reports` and `coverage-report`.
+Run `mvn clean verify` to produce `target/site/jacoco/index.html` and `jacoco.xml`. Local database tests are opt-in; CI runs all five against an isolated MySQL 8.4 service initialized from `schema.sql`. CI publishes `test-reports` and `coverage-report`.
 
 Optional SonarQube Server: create a project on a server reachable from GitHub-hosted runners, set repository secret `SONAR_TOKEN` and variables `SONAR_HOST_URL`, `SONAR_PROJECT_KEY`, and `SONAR_ENABLED=true`. Analysis runs on pushes to the default branch and waits for the configured quality gate. Do not use a localhost URL for hosted runners. Leave disabled until the server is configured. See `docs/devops/batch1.5.md`.
+
+## Authentication (Batch 2)
+
+New signups require a nonblank username (1–50 Java characters) and a nonblank password (12–128 Java characters). Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes. Existing plaintext accounts are upgraded on successful login; users whose old passwords begin with the reserved `$pims$` prefix require a reset. Accounts that have never logged in after this upgrade still need migration or reset before release. Do not roll back to the old plaintext application after migrating credentials. No schema change is needed. The old DevLauncher now starts ordinary login; the user-ID bypass is removed. See `docs/authentication-batch2.md` for verification and migration caveats.
