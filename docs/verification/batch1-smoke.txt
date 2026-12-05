@@ -1,0 +1,10 @@
+PASS: negative quantity rejected
+PASS: wrong owner rejected
+PASS: insert and notification
+PASS: read ownership
+PASS: cross-user deletion rejected
+PASS: no notification after failed deletion
+PASS: update and notification
+PASS: delete and notification
+PASS: JDBC failure translated
+PASS: missing DB password fails explicitly

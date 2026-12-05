@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @EnabledIfEnvironmentVariable(named="PIMS_DB_IT", matches="true")
 class JdbcRepositoriesTest{
     private static final LocalDate DAY=LocalDate.of(2026, 12, 2);
-    private final ConnectionProvider connections = DBConnection.getInstance()::getConnection;
+    private final ConnectionProvider connections = DBConnection::getConnection;
     private final JdbcLendingRepo LendingRepo = new JdbcLendingRepo(connections);
     private final JdbcMaintenanceRepo MaintenanceRepo = new JdbcMaintenanceRepo(connections);
     private int me;
@@ -44,7 +44,7 @@ class JdbcRepositoriesTest{
     }
     @AfterEach
     void deleteTestData() throws SQLException{
-        try (PreparedStatement statement=connection().prepareStatement("DELETE FROM users WHERE user_id IN (?, ?)")) {
+        try (Connection conn=connection(); PreparedStatement statement=conn.prepareStatement("DELETE FROM users WHERE user_id IN (?, ?)")) {
             statement.setInt(1, me);
             statement.setInt(2, otherUser);
             statement.executeUpdate();
@@ -93,18 +93,32 @@ class JdbcRepositoriesTest{
         assertTrue(MaintenanceRepo.delete(saved.getMaintenanceId(), me));
         assertTrue(MaintenanceRepo.findAllByUser(me).isEmpty());
     }
+    @Test
+    void inventoryCrudRespectsOwnershipAndNullableExpiry() {
+        inventory.JdbcItemRepo repo = new inventory.JdbcItemRepo(connections);
+        common.Item saved = repo.insert(new common.Item(0, me, "New item", "Test", DAY, null, 1, "Good"));
+        assertTrue(saved.getItemId() > 0);
+        assertNull(repo.findByIdAndUser(saved.getItemId(), me).orElseThrow().getExpiryDate());
+        assertTrue(repo.findByIdAndUser(saved.getItemId(), otherUser).isEmpty());
+        assertFalse(repo.update(new common.Item(saved.getItemId(), otherUser, "Wrong", "Test", DAY, null, 1, "Good")));
+        assertTrue(repo.update(new common.Item(saved.getItemId(), me, "Updated", "Test", DAY, DAY.plusDays(5), 2, "Good")));
+        assertEquals("Updated", repo.findByIdAndUser(saved.getItemId(), me).orElseThrow().getName());
+        assertFalse(repo.delete(saved.getItemId(), otherUser));
+        assertTrue(repo.delete(saved.getItemId(), me));
+        assertTrue(repo.findByIdAndUser(saved.getItemId(), me).isEmpty());
+    }
     private Connection connection() throws SQLException{
         return connections.getConnection();
     }
     private int insertUser(String username) throws SQLException{
-        try (PreparedStatement statement=connection().prepareStatement("INSERT INTO users (username, password) VALUES (?, 'test')",Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn=connection(); PreparedStatement statement=conn.prepareStatement("INSERT INTO users (username, password) VALUES (?, 'test')",Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1,username);
             statement.executeUpdate();
             return generatedKey(statement);
         }
     }
     private int insertItem(int userId, String name) throws SQLException{
-        try (PreparedStatement statement=connection().prepareStatement("INSERT INTO items (user_id, item_name, category, purchase_date, quantity, condition_status) " +"VALUES (?, ?, 'Test', '2026-01-01', 1, 'Good')", Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn=connection(); PreparedStatement statement=conn.prepareStatement("INSERT INTO items (user_id, item_name, category, purchase_date, quantity, condition_status) " +"VALUES (?, ?, 'Test', '2026-01-01', 1, 'Good')", Statement.RETURN_GENERATED_KEYS)) {
             statement.setInt(1, userId);
             statement.setString(2, name);
             statement.executeUpdate();

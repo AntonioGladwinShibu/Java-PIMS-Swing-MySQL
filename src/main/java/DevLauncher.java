@@ -46,11 +46,7 @@ public final class DevLauncher{
             stage.setScene(new Scene(root, 380, 220));
             stage.show();
         }
-        @Override
-        public void stop(){
-            DBConnection.getInstance().close();
-        }
-        private static void open(String fxmlPath, String title){
+        static void open(String fxmlPath, String title){
             URL location=DevLauncher.class.getResource(fxmlPath);
             if (location==null) {
                 Dialogs.error("Cannot open screen", "FXML file not found: "+fxmlPath);
