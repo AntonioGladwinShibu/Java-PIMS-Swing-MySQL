@@ -34,3 +34,22 @@ Use JDK 21 and Maven, with `schema.sql` imported into a disposable MySQL databas
 - `mvn javafx:run` — temporary hybrid application, not yet final JavaFX app.
 
 Suggested commit: `refactor: establish inventory backend and shared JDBC infrastructure`.
+
+## Batch 1.5 — Advanced CI
+
+- Acceptance review: uploaded source matches Batch 1 reference ignoring whitespace, except missing ConnectionProvider contract comment (restored), heading and IDE metadata. User reports initial CI passed; actual run logs not supplied.
+- CI-A-01: JaCoCo 0.8.12 agent and verify-phase reports; no arbitrary coverage threshold before baseline measurement.
+- CI-A-02: MySQL 8.4 ephemeral service, schema initialization, non-root test user, integration opt-in enabled. Test credentials are disposable CI-only literals, never production credentials.
+- CI-A-03: report guard rejects missing/skipped/failed repository tests and missing/empty coverage.
+- CI-A-04: optional SonarQube Server analysis with quality gate on default-branch pushes, enabled only after configuring server and token. Not a required PR gate yet.
+- No business logic or schema changed. Maven, Docker and MySQL unavailable in review environment; live CI and SonarQube verification pending.
+
+## Batch 2 — Authentication and session
+
+- RF-A-08: Extract User, UserRepo, JdbcUserRepo and AuthService from Swing login/signup; prepared statements, connection ownership, duplicate-key translation and constructor injection.
+- RF-A-09: PasswordHasher strategy and JDK PBKDF2-HMAC-SHA256 (600,000 iterations, 16-byte random salt, 32-byte key). New passwords hashed, old plaintext upgraded after exact verification with conditional SQL update. Malformed reserved-prefix records fail closed; dormant legacy accounts remain plaintext until migration/reset. This is an intentional security behavior change, not pure refactoring.
+- RF-A-10: Encapsulate session identity in UserSession, injected into AuthService and accessed through AppContext. Member B retains IntSupplier contracts. Remove public static login ID and development bypass; legacy inventory consumes session but still uses its old SQL.
+- RF-A-11: Add 14 JUnit unit tests and one JDBC integration test; extend CI report guard to require the new test. No schema, dependencies or CI workflow changes.
+- User-reported Batch 1.5 CI success (screenshot: Java CI #4, commit 595c604, feature/batch, 68 seconds); individual coverage and logs not supplied.
+- Batch 2 backend compiled with JDK 21 targeting Java 17; 15 standalone smoke checks passed (see verification/batch2-smoke.txt). Full Maven/JUnit, live MySQL, GUI and new CI not run in this environment.
+- Temporary Swing screens continue to call auth synchronously; move blocking work off the JavaFX UI thread during migration. Logout UI, credential reset, dormant-account cleanup and full security review remain pending.

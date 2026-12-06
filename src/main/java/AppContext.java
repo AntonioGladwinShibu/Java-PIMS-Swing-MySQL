@@ -1,3 +1,7 @@
+import auth.AuthService;
+import auth.JdbcUserRepo;
+import auth.Pbkdf2PasswordHasher;
+import auth.UserSession;
 import analytics.AnalyticsFrame;
 import inventory.InventoryServiceImpl;
 import inventory.JdbcItemRepo;
@@ -21,11 +25,15 @@ public final class AppContext{
     private final MaintenanceService maintenanceService;
     private final AnalyticsService analyticsService;
     private final IntSupplier currentUser;
+    private final UserSession session;
+    private final AuthService authService;
 
     private AppContext(){
         ConnectionProvider connections=DBConnection::getConnection;
         this.dataChanges=new DataChangeNotifier();
-        this.currentUser=AppContext::loggedInUserId;
+        this.session=new UserSession();
+        this.authService=new AuthService(new JdbcUserRepo(connections), new Pbkdf2PasswordHasher(), session);
+        this.currentUser=session::requireUserId;
         this.inventoryService=new InventoryServiceImpl(new JdbcItemRepo(connections), dataChanges);
         this.lendingService=new LendingService(new JdbcLendingRepo(connections), inventoryService, dataChanges);
         this.maintenanceService=new MaintenanceService(new JdbcMaintenanceRepo(connections), inventoryService, dataChanges);
@@ -66,10 +74,10 @@ public final class AppContext{
     public AnalyticsService getAnalyticsService(){
         return analyticsService;
     }
-    private static int loggedInUserId(){
-        if (LoginFrame.currentUserId<=0){
-            throw new IllegalStateException("No user is logged in.");
-        }
-        return LoginFrame.currentUserId;
+    public AuthService getAuthService(){
+        return authService;
+    }
+    public UserSession getSession(){
+        return session;
     }
 }
