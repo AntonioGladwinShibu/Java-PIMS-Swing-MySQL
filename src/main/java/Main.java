@@ -1,7 +1,8 @@
-import javax.swing.SwingUtilities;
+import javafx.application.Application;
 
-public class Main {
+public final class Main {
+    private Main() { }
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
+        Application.launch(PimsApplication.class, args);
     }
 }

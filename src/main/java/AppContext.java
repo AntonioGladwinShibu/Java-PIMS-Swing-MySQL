@@ -1,4 +1,9 @@
 import auth.AuthService;
+import ui.Navigator;
+import ui.LoginController;
+import ui.SignupController;
+import ui.DashboardController;
+import inventory.InventoryController;
 import auth.JdbcUserRepo;
 import auth.Pbkdf2PasswordHasher;
 import auth.UserSession;
@@ -46,6 +51,15 @@ public final class AppContext{
         return instance;
     }
 
+    public Object createController(Class<?> type, Navigator navigator){
+        if (type == LoginController.class) return new LoginController(authService, session, navigator);
+        if (type == SignupController.class) return new SignupController(authService, navigator);
+        if (type == DashboardController.class) return new DashboardController(navigator);
+        if (type == InventoryController.class) return new InventoryController(inventoryService, currentUser);
+        return createController(type);
+    }
+
+    /** Existing Member B factory contract, also used by AppContextTest. */
     public Object createController(Class<?> type){
         if (type == LendingFrame.class){
             return new LendingFrame(lendingService, inventoryService, currentUser);
