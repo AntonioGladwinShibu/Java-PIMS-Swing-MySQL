@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="maintenance.MaintenanceFrame"
+            prefWidth="950" prefHeight="680" styleClass="module-root"
+            stylesheets="@modules.css">
+
+    <top>
+        <HBox styleClass="module-header" alignment="CENTER_LEFT" spacing="10">
+            <Label text="Maintenance Schedule" styleClass="module-title"/>
+            <Pane HBox.hgrow="ALWAYS"/>
+            <Button text="Close" onAction="#onClose" styleClass="secondary-button"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="6">
+            <padding><Insets left="10" right="10"/></padding>
+            <TableView fx:id="maintenanceTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="maintenanceIdColumn" text="Maint. ID" prefWidth="75"/>
+                    <TableColumn fx:id="itemIdColumn" text="Item ID" prefWidth="70"/>
+                    <TableColumn fx:id="itemNameColumn" text="Item Name" prefWidth="200"/>
+                    <TableColumn fx:id="lastDateColumn" text="Last Date" prefWidth="110"/>
+                    <TableColumn fx:id="nextDateColumn" text="Next Date" prefWidth="110"/>
+                    <TableColumn fx:id="notesColumn" text="Notes" prefWidth="330"/>
+                </columns>
+            </TableView>
+            <Label fx:id="summaryLabel" styleClass="summary-label"/>
+        </VBox>
+    </center>
+
+    <bottom>
+        <VBox spacing="12" styleClass="form-panel">
+            <GridPane hgap="15" vgap="10">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="110"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                    <ColumnConstraints minWidth="110"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Item:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="itemComboBox" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Last Maintenance:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <DatePicker fx:id="lastDatePicker" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Next Maintenance:" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                <DatePicker fx:id="nextDatePicker" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+                <Label text="Notes:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <TextArea fx:id="notesArea" prefRowCount="2" wrapText="true" promptText="Optional"
+                          GridPane.rowIndex="2" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+            </GridPane>
+
+            <FlowPane hgap="20" vgap="10" alignment="CENTER">
+                <Button text="Add Record" onAction="#onAddRecord" styleClass="primary-button"/>
+                <Button fx:id="updateButton" text="Update Selected" onAction="#onUpdateRecord" styleClass="primary-button"/>
+                <Button fx:id="deleteButton" text="Delete Selected" onAction="#onDeleteRecord" styleClass="danger-button"/>
+                <Button text="Check Reminders" onAction="#onCheckReminders" styleClass="primary-button"/>
+                <Button text="Refresh Data" onAction="#onRefresh" styleClass="primary-button"/>
+                <Button text="Clear Form" onAction="#onClearForm" styleClass="secondary-button"/>
+            </FlowPane>
+        </VBox>
+    </bottom>
+</BorderPane>
