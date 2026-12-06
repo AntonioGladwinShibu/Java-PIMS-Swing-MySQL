@@ -1,8 +1,10 @@
 name: Java CI
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -40,6 +42,12 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Test release packaging helpers
+        run: python3 -m unittest discover -s scripts -p 'test_package_release.py'
+      - name: Test quality reporting helpers
+        run: python3 -m unittest discover -s scripts -p 'test_quality_report.py'
+      - name: Verify source architecture boundaries
+        run: python3 scripts/quality_report.py --architecture-only
       - name: Initialize disposable MySQL schema
         env:
           MYSQL_CONTAINER: ${{ job.services.mysql.id }}
@@ -55,6 +63,14 @@ jobs:
         run: xvfb-run -a mvn -B clean verify
       - name: Require executed integration tests and coverage
         run: python3 scripts/check_ci_reports.py
+      - name: Collect quality metrics
+        run: python3 scripts/quality_report.py
+      - name: Upload quality summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-summary
+          path: target/quality-summary.json
+          if-no-files-found: error
       - name: Upload test reports
         uses: actions/upload-artifact@v4
         if: always()
