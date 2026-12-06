@@ -113,3 +113,7 @@ New signups require a nonblank username (1–50 Java characters) and a nonblank 
 Run `mvn javafx:run` to start the JavaFX login. The dashboard opens one owned window per module. Logout closes all module windows before clearing the session. Inventory uses the existing service, typed table rows, calendar date pickers, and the existing Observer notifications. Authentication runs on a background JavaFX Task; inventory and Member B's database operations remain synchronous on the FX thread.
 
 `mvn clean verify` runs the default tests. To include the JavaFX workflow test, use an initialized **disposable** database and set `PIMS_DB_IT=true`, `PIMS_FX_IT=true`, and the `PIMS_DB_*` credentials/URL. Run with a graphical display (or `xvfb-run -a mvn clean verify` on Linux). GitHub Actions configures both opt-ins and Xvfb automatically. See `docs/javafx-batch3.md`.
+
+## Continuous Delivery (Batch 4)
+
+The `PIMS Continuous Delivery` workflow builds portable JavaFX distributions for Windows x64, Linux x64, macOS ARM64 and macOS Intel with a bundled Java 21 runtime. Run a manual workflow preview before publishing; official `v1.0.0`-style tags must point to a commit already merged into the default branch. Full CI gates packaging and publication. See `docs/devops/batch4.md` and `docs/devops/release-quickstart.md` for exact release commands, database prerequisites, checksums and launch instructions. MySQL is not bundled. App images are not signed/notarized installers.
