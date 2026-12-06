@@ -1,0 +1,137 @@
+name: PIMS Continuous Delivery
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Preview package version (no release is published)'
+        required: true
+        default: '1.0.0'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pims-delivery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate release version and source commit
+        id: version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == push ]]; then
+            version="${REF_NAME#v}"
+            # Do not publish unmerged feature-branch code as an official release.
+            git fetch origin "refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH"
+            git merge-base --is-ancestor HEAD "refs/remotes/origin/$DEFAULT_BRANCH"
+          else
+            version="$REQUESTED_VERSION"
+          fi
+          python3 -c 'import sys; sys.path.insert(0,"scripts"); from package_release import validate_version; validate_version(sys.argv[1])' "$version"
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: plan
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: [plan, verify]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x64
+          - runner: windows-2025
+            platform: windows-x64
+          - runner: macos-15
+            platform: macos-arm64
+          - runner: macos-15-intel
+            platform: macos-x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Linux GUI smoke-test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgtk-3-0t64
+      - name: Build platform-native application image and archive
+        shell: bash
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            python scripts/package_release.py --version "$VERSION" --smoke
+          else
+            python scripts/package_release.py --version "$VERSION"
+          fi
+      - name: Upload distribution and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: pims-distribution-${{ matrix.platform }}
+          path: target/distributions/PIMS-${{ needs.plan.outputs.version }}-${{ matrix.platform }}.*
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [plan, verify, package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pims-distribution-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify checksums and publish versioned release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          for platform in linux-x64 windows-x64 macos-arm64 macos-x64; do
+            suffix=tar.gz
+            [[ "$platform" != windows-x64 ]] || suffix=zip
+            file="PIMS-$VERSION-$platform.$suffix"
+            test -s "$file"
+            test -s "$file.sha256"
+            sha256sum --check "$file.sha256"
+          done
+          sha256sum -c *.sha256
+          # No --clobber: never overwrite an existing published version.
+          gh release create "$TAG" PIMS-* --verify-tag \
+            --title "PIMS $VERSION" --generate-notes

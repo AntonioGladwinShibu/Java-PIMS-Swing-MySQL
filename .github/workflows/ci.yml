@@ -1,8 +1,10 @@
 name: Java CI
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -40,6 +42,8 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Test release packaging helpers
+        run: python3 -m unittest discover -s scripts -p 'test_package_release.py'
       - name: Initialize disposable MySQL schema
         env:
           MYSQL_CONTAINER: ${{ job.services.mysql.id }}
