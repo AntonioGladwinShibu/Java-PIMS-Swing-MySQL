@@ -64,3 +64,14 @@ Suggested commit: `refactor: establish inventory backend and shared JDBC infrast
 - CI-A-05: Add opt-in JavaFxWorkflowTest covering navigation, real login, inventory CRUD, analytics notification, logout and account isolation; execute with Xvfb and disposable MySQL in CI; require its XML report.
 - Batch 2 user evidence: Java CI #5, commit e971cfd on feature/batch, successful in 54 seconds (screenshot; individual counts not supplied).
 - Batch 3 base reconstructed from supplied project + Batch 1.5 and 2 reference files, not a direct checkout of e971cfd. Verification details in `verification/batch3-checks.txt`. Full JavaFX/Maven/MySQL execution pending.
+
+## Behaviour note — maintenance reminders
+
+- RF-B-01: "Maintenance due" now counts only the latest
+  maintenance record of each item. The original SQL
+  counted an item as due if any of its records had a
+  next date within 30 days, so an old, superseded
+  record could keep an item flagged forever.
+
+  This is an intentional correction, not a pure
+  refactoring. Covered by MaintenanceServiceTest.
