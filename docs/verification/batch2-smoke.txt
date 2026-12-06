@@ -1,0 +1,16 @@
+PASS registration stores a schema-compatible hash
+PASS random salt
+PASS signup does not authenticate
+PASS wrong password rejected
+PASS valid login establishes identity
+PASS cleared session rejects access
+PASS unknown account rejected
+PASS wrong legacy password rejected
+PASS failed upgrade does not log in
+PASS legacy password upgraded
+PASS upgraded account works again
+PASS malformed hash fails closed
+PASS invalid signup rejected
+PASS duplicate signup rejected
+PASS JDBC failure translated
+PASS total: 15

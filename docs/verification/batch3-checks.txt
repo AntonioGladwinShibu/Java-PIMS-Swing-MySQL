@@ -1,0 +1,45 @@
+PASS Java 17 syntax parse: 65 Java sources (syntax only, not type checking)
+PASS AnalyticsFrame.fxml: XML well-formed, controller exists, 7 IDs and 2 handler names found, factory case present
+PASS DashboardView.fxml: XML well-formed, controller exists, 0 IDs and 6 handler names found, factory case present
+PASS InventoryView.fxml: XML well-formed, controller exists, 18 IDs and 7 handler names found, factory case present
+PASS LendingFrame.fxml: XML well-formed, controller exists, 14 IDs and 5 handler names found, factory case present
+PASS LoginView.fxml: XML well-formed, controller exists, 3 IDs and 2 handler names found, factory case present
+PASS MaintenanceFrame.fxml: XML well-formed, controller exists, 14 IDs and 7 handler names found, factory case present
+PASS SignupView.fxml: XML well-formed, controller exists, 3 IDs and 2 handler names found, factory case present
+PASS no javax.swing/java.awt references in production Java source
+PASS no obsolete class references in production Java source
+PASS CI YAML syntax and expected virtual-display/test settings
+PASS unchanged schema, pom.xml and Member B source/resources checked separately
+PASS backend Java 17 compilation (32 source files)
+PASS: negative quantity rejected
+PASS: wrong owner rejected
+PASS: insert and notification
+PASS: read ownership
+PASS: cross-user deletion rejected
+PASS: no notification after failed deletion
+PASS: update and notification
+PASS: delete and notification
+PASS: JDBC failure translated
+PASS: missing DB password fails explicitly
+PASS registration stores a schema-compatible hash
+PASS random salt
+PASS signup does not authenticate
+PASS wrong password rejected
+PASS valid login establishes identity
+PASS cleared session rejects access
+PASS unknown account rejected
+PASS wrong legacy password rejected
+PASS failed upgrade does not log in
+PASS legacy password upgraded
+PASS upgraded account works again
+PASS malformed hash fails closed
+PASS invalid signup rejected
+PASS duplicate signup rejected
+PASS JDBC failure translated
+PASS total: 15
+PASS Member B source, views, shared CSS, schema and pom unchanged
+PASS CI report guard accepts synthetic complete reports (not a real coverage measurement)
+PASS CI report guard rejects synthetic skipped JavaFX test
+PASS CI report guard rejects missing JavaFX report
+
+Limitations: Maven and JavaFX jars unavailable; DNS lookup for Maven Central failed. MySQL/Docker unavailable. GUI compilation, FXML loading, JUnit/real database/virtual-display test and GitHub workflow execution not run here.
