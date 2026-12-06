@@ -1,0 +1,21 @@
+Batch 4 reference verification
+
+Baseline: reconstructed latest supplied project plus Batch 1.5, 2, 3 reference files and seven Batch 3 deletions. No live checkout of e71a63c.
+User evidence: CI #8 successful, e71a63c, feature/batch, 89 seconds. 26 manual tests marked complete. Coverage screenshot: instructions 45%, branches 47%, lines 503/1122 (44.83%), UI 0%; report origin not confirmed.
+
+Executed in reference environment:
+test_archive_and_checksum (test_package_release.PackagingTests.test_archive_and_checksum) ... ok
+test_platform_names (test_package_release.PackagingTests.test_platform_names) ... ok
+test_required_classes_and_native_library (test_package_release.PackagingTests.test_required_classes_and_native_library) ... ok
+test_versions (test_package_release.PackagingTests.test_versions) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+YAML parsed using PyYAML BaseLoader: CI triggers push/pull_request/workflow_dispatch/workflow_call; delivery triggers push/workflow_dispatch; expected job names found. This is syntax parsing, not GitHub semantic validation.
+JDK 21 jpackage Linux fixture: compiled a tiny Main and separate Helper dependency jar, packaged with same runtime modules as PIMS, checked bundled runtime release file and ran the native launcher. Output: FIXTURE_DEPENDENCY_OK. Fixture referenced java.sql.DriverManager. This checks the nonmodular packaging mechanism, not the actual JavaFX application.
+Actual PIMS resource filenames compared with packaging guard. No business layer or schema modified.
+
+Not executed: full Maven build (Maven unavailable), actual PIMS packaging and packaged JavaFX login smoke, Windows/macOS packaging, GitHub Actions delivery, GitHub Release publication, end-user package launch with MySQL, SonarQube. Confirm via preview and official release workflow.
+Additional Linux fixture check: archived generated native app image with actual packaging helper, verified SHA-256, extracted archive and successfully launched extracted application (FIXTURE_DEPENDENCY_OK).
