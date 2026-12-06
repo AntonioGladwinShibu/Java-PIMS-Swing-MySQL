@@ -83,11 +83,33 @@ public final class InventoryController {
     @FXML private void onClose() { table.getScene().getWindow().hide(); }
 
     private Item readItem(int id, int user) {
+
         int quantity;
-        try { quantity = Integer.parseInt(quantityField.getText().trim()); }
-        catch (NumberFormatException e) { throw new ValidationException("Quantity must be a whole number."); }
-        return new Item(id, user, nameField.getText(), categoryField.getText(),
-                purchasePicker.getValue(), expiryPicker.getValue(), quantity, conditionField.getText());
+
+        try {
+            quantity = Integer.parseInt(
+                    quantityField.getText().trim()
+            );
+        } catch (NumberFormatException e) {
+            throw new ValidationException(
+                    "Quantity must be a whole number."
+            );
+        }
+
+        return new Item(
+                id,
+                user,
+                nameField.getText(),
+                categoryField.getText(),
+                DateFields.read(
+                        purchasePicker, "Purchase date"
+                ),
+                DateFields.read(
+                        expiryPicker, "Expiry date"
+                ),
+                quantity,
+                conditionField.getText()
+        );
     }
 
     private Item selected() {

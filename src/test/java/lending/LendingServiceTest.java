@@ -140,4 +140,63 @@ class LendingServiceTest{
         assertEquals(1, service.countItemsCurrentlyLent(ME));
         assertEquals(0, service.countItemsCurrentlyLent(OTHER_USER));
     }
+    @Test
+    @DisplayName("an item cannot be lent more times than its quantity")
+    void lendItem_refusesWhenAllUnitsAreLent() {
+
+        service.lendItem(
+                ME, 10, "Sara", DEC_1, DEC_10
+        );
+
+        assertThrows(
+                ValidationException.class,
+                () -> service.lendItem(
+                        ME, 10, "Ali", DEC_1, DEC_10
+                )
+        );
+
+        assertEquals(1, repository.size());
+
+        assertEquals(
+                List.of(DataChange.LENDING),
+                observer.received
+        );
+    }
+    @Test
+    @DisplayName("multiple units can be lent up to the item quantity")
+    void lendItem_respectsQuantityOfMultipleUnits() {
+
+        service.lendItem(ME, 11, "Sara", DEC_1, DEC_10);
+        service.lendItem(ME, 11, "Ali", DEC_1, DEC_10);
+        service.lendItem(ME, 11, "Omar", DEC_1, DEC_10);
+
+        assertThrows(
+                ValidationException.class,
+                () -> service.lendItem(
+                        ME, 11, "Amine", DEC_1, DEC_10
+                )
+        );
+
+        assertEquals(3, repository.size());
+    }
+    @Test
+    @DisplayName("a returned unit can be lent again")
+    void lendItem_acceptsLoanAfterReturn() {
+
+        Lending first = service.lendItem(
+                ME, 10, "Sara", DEC_1, DEC_10
+        );
+
+        service.markAsReturned(
+                ME, first.getLendingId()
+        );
+
+        Lending second = service.lendItem(
+                ME, 10, "Ali", DEC_1, DEC_10
+        );
+
+        assertTrue(second.isPending());
+        assertEquals(2, repository.size());
+    }
+
 }

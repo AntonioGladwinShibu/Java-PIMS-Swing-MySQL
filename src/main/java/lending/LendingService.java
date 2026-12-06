@@ -42,6 +42,18 @@ public class LendingService{
             throw new ValidationException("The due date cannot be before the date lent.");
         }
         Item item = inventoryService.getItemById(userId, itemId).orElseThrow(() -> new ValidationException("This item was not found in your inventory."));
+        long alreadyLent = LendingRepo.findAllByUser(userId)
+                .stream()
+                .filter(lending -> lending.isPending()
+                        && lending.getItemId() == item.getItemId())
+                .count();
+
+        if (alreadyLent >= item.getQuantity()) {
+            throw new ValidationException(
+                    "All units of this item are already lent. "
+                            + "Mark a loan as returned first."
+            );
+        }
         Lending newLending = new Lending(0, item.getItemId(), item.getName(), person,
                 dateLent, dueDate, LendingStatus.PENDING);
         Lending saved = LendingRepo.insert(newLending);
