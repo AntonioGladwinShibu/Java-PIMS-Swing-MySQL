@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     services:
       mysql:
@@ -28,6 +28,7 @@ jobs:
           --health-retries=15
     env:
       PIMS_DB_IT: 'true'
+      PIMS_FX_IT: 'true'
       PIMS_DB_USER: pims_ci
       PIMS_DB_PASSWORD: ci_test_only
     steps:
@@ -44,10 +45,14 @@ jobs:
           MYSQL_CONTAINER: ${{ job.services.mysql.id }}
         run: |
           docker exec -i -e MYSQL_PWD=ci_root_only "$MYSQL_CONTAINER" mysql -uroot < schema.sql
+      - name: Install virtual display for JavaFX tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth libgtk-3-0t64
       - name: Build, test and generate coverage
         env:
           PIMS_DB_URL: jdbc:mysql://127.0.0.1:${{ job.services.mysql.ports[3306] }}/personal_inventory
-        run: mvn -B clean verify
+        run: xvfb-run -a mvn -B clean verify
       - name: Require executed integration tests and coverage
         run: python3 scripts/check_ci_reports.py
       - name: Upload test reports
