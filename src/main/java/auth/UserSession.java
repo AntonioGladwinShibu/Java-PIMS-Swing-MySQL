@@ -1,6 +1,6 @@
 package auth;
 
-/** Application-scoped identity, shared safely by Swing and JavaFX during migration. */
+/** Application-scoped identity, shared safely by the JavaFX thread and background authentication work. */
 public final class UserSession {
     private volatile int userId;
 

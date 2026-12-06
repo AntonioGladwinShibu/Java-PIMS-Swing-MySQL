@@ -53,3 +53,14 @@ Suggested commit: `refactor: establish inventory backend and shared JDBC infrast
 - User-reported Batch 1.5 CI success (screenshot: Java CI #4, commit 595c604, feature/batch, 68 seconds); individual coverage and logs not supplied.
 - Batch 2 backend compiled with JDK 21 targeting Java 17; 15 standalone smoke checks passed (see verification/batch2-smoke.txt). Full Maven/JUnit, live MySQL, GUI and new CI not run in this environment.
 - Temporary Swing screens continue to call auth synchronously; move blocking work off the JavaFX UI thread during migration. Logout UI, credential reset, dormant-account cleanup and full security review remain pending.
+
+
+## Batch 3 — JavaFX migration
+
+- RF-A-12: Replace Swing entry point and four legacy screens with JavaFX Application, FXML and controllers. Preserve existing module FXML and shared CSS; remove seven obsolete Swing/bridge source files. Git history preserves their original contents.
+- RF-A-13: Navigator centralizes authenticated navigation and owns one window per module. Logout closes all module windows (including analytics observers) before clearing session. Reuse AppContext controller factory and Member B's original factory overload.
+- RF-A-14: Connect InventoryController to InventoryServiceImpl, removing duplicate presentation-layer SQL and validation. Use typed TableView and DatePicker, keep optional expiry, preserve ownership and existing Observer. Delete confirmation warns about schema cascade.
+- RF-A-15: Run authentication and registration through background JavaFX Task; disable form during execution. Inventory CRUD remains synchronous to match the existing FX-thread Observer and Member B controllers.
+- CI-A-05: Add opt-in JavaFxWorkflowTest covering navigation, real login, inventory CRUD, analytics notification, logout and account isolation; execute with Xvfb and disposable MySQL in CI; require its XML report.
+- Batch 2 user evidence: Java CI #5, commit e971cfd on feature/batch, successful in 54 seconds (screenshot; individual counts not supplied).
+- Batch 3 base reconstructed from supplied project + Batch 1.5 and 2 reference files, not a direct checkout of e971cfd. Verification details in `verification/batch3-checks.txt`. Full JavaFX/Maven/MySQL execution pending.

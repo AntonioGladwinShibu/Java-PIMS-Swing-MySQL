@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ui.DashboardController" alignment="CENTER" spacing="15"
+      prefWidth="540" prefHeight="480" styleClass="module-root" stylesheets="@modules.css">
+    <padding><Insets top="28" right="52" bottom="28" left="52"/></padding>
+    <Label text="PIMS Dashboard" styleClass="module-title"/>
+    <Label text="Choose a module to manage your personal inventory." wrapText="true"/>
+    <Button text="Inventory management" id="inventoryButton" onAction="#onInventory" maxWidth="Infinity" styleClass="primary-button"/>
+    <Button text="Lending and borrowing" id="lendingButton" onAction="#onLending" maxWidth="Infinity" styleClass="secondary-button"/>
+    <Button text="Maintenance tracker" id="maintenanceButton" onAction="#onMaintenance" maxWidth="Infinity" styleClass="secondary-button"/>
+    <Button text="System analytics" id="analyticsButton" onAction="#onAnalytics" maxWidth="Infinity" styleClass="secondary-button"/>
+    <Region VBox.vgrow="ALWAYS"/>
+    <HBox spacing="12" alignment="CENTER">
+        <Button text="Log out" id="logoutButton" onAction="#onLogout" styleClass="secondary-button"/>
+        <Button text="Exit" id="exitButton" onAction="#onExit" styleClass="danger-button"/>
+    </HBox>
+</VBox>

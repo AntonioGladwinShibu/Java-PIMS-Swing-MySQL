@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ui.LoginController" fx:id="form" alignment="CENTER" spacing="14"
+      prefWidth="460" prefHeight="360" styleClass="module-root" stylesheets="@modules.css">
+    <padding><Insets top="28" right="36" bottom="28" left="36"/></padding>
+    <Label text="Personal Inventory Management" styleClass="module-title" wrapText="true"/>
+    <Label text="Sign in to manage your items." wrapText="true"/>
+    <Label text="Username"/>
+    <TextField fx:id="usernameField" promptText="Username" maxWidth="Infinity"/>
+    <Label text="Password"/>
+    <PasswordField fx:id="passwordField" promptText="Password" maxWidth="Infinity" onAction="#onLogin"/>
+    <Button text="Sign in" id="loginButton" onAction="#onLogin" defaultButton="true" maxWidth="Infinity" styleClass="primary-button"/>
+    <Button text="Create account" id="signupButton" onAction="#onSignup" maxWidth="Infinity" styleClass="secondary-button"/>
+</VBox>
