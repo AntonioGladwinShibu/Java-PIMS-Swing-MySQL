@@ -9,11 +9,11 @@ Maintenance Tracker: Log recent and schedule upcoming maintenance for items. Inc
 
 Lending Management: Track which items have been lent, to whom, the due date, and their return status.
 
-Real-Time Analytics: Graphical display of key statistics (total items, borrowed count, expired items, maintenance due) using a custom Swing Bar Chart.
+Real-Time Analytics: Graphical display of key statistics (total items, borrowed count, expired items, maintenance due) using a JavaFX BarChart.
 
-Date Pickers: User-friendly JSpinner dialogs for easy date entry.
+Date Pickers: JavaFX DatePicker controls for date entry.
 Category,Technology,Purpose
-Frontend/GUI,Java Swing,"Used for building all desktop frames, buttons, tables (JTable), and input components."
+Frontend/GUI,JavaFX 21 + FXML,"Desktop views, TableView, DatePicker, controllers and shared CSS."
 Backend/Logic,Core Java (JDK),"Handles validation, data processing, and application flow."
 Database,MySQL,The external data persistence layer.
 Connectivity,JDBC (Java Database Connectivity),Used by the DBConnection class to manage database connections and execute prepared SQL statements.
@@ -25,7 +25,7 @@ Java Development Kit (JDK): Use JDK 21 and Maven (Java sources target Java 17).
 
 MySQL Server: A running instance of MySQL (local or remote).
 
-MySQL JDBC Driver: You must include the MySQL Connector/J JAR file in your project's build path.
+MySQL JDBC Driver: Maven resolves Connector/J automatically.
 
 Step 1: Database Configuration
 You need to create the database and the necessary tables.
@@ -78,23 +78,23 @@ return_status VARCHAR(20) DEFAULT 'Pending',
 FOREIGN KEY (item_id) REFERENCES items(item_id) ON DELETE CASCADE
 );
 Step 2: Running the Application
-Run `mvn clean test` and then `mvn javafx:run` from the project root. The application is temporarily hybrid Swing/JavaFX while Member A migrates the remaining screens.
+Run `mvn clean test` and then `mvn javafx:run` from the project root. All production screens now use JavaFX.
 
-The Login Frame will appear. If you are a new user, click "✍️ Sign Up" first.
+The login view will appear. If you are a new user, click "Create account" first.
 🤝 Project Structure
-The project follows a modular structure where each major function has its own Java Swing Frame:
+The project follows a modular JavaFX MVC structure with services and repositories:
 
-Main.java: Contains the main method to start the LoginFrame.
+Main.java / PimsApplication.java: Launch JavaFX and initialize navigation.
 
-LoginFrame.java / SignupFrame.java: Handles user authentication and registration.
+ui/LoginController.java / ui/SignupController.java: Delegate authentication and registration to AuthService.
 
-DashboardFrame.java: The central navigation hub.
+ui/DashboardController.java / ui/Navigator.java: Central navigation, module windows, logout and exit.
 
 DBConnection.java: Opens a fresh JDBC connection for each repository operation.
 
-AppConstants.java: Defines application-wide UI constants (colors, fonts).
+src/main/resources/modules.css: Shared presentation styles.
 
-InventoryFrame.java, LendingFrame.java, MaintenanceFrame.java, AnalyticsFrame.java: The core functional modules.
+inventory/InventoryController.java, lending/LendingFrame.java, maintenance/MaintenanceFrame.java, analytics/AnalyticsFrame.java: The core functional modules.
 
 
 ## Advanced CI (Batch 1.5)
@@ -106,3 +106,10 @@ Optional SonarQube Server: create a project on a server reachable from GitHub-ho
 ## Authentication (Batch 2)
 
 New signups require a nonblank username (1–50 Java characters) and a nonblank password (12–128 Java characters). Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes. Existing plaintext accounts are upgraded on successful login; users whose old passwords begin with the reserved `$pims$` prefix require a reset. Accounts that have never logged in after this upgrade still need migration or reset before release. Do not roll back to the old plaintext application after migrating credentials. No schema change is needed. The old DevLauncher now starts ordinary login; the user-ID bypass is removed. See `docs/authentication-batch2.md` for verification and migration caveats.
+
+
+## JavaFX migration (Batch 3)
+
+Run `mvn javafx:run` to start the JavaFX login. The dashboard opens one owned window per module. Logout closes all module windows before clearing the session. Inventory uses the existing service, typed table rows, calendar date pickers, and the existing Observer notifications. Authentication runs on a background JavaFX Task; inventory and Member B's database operations remain synchronous on the FX thread.
+
+`mvn clean verify` runs the default tests. To include the JavaFX workflow test, use an initialized **disposable** database and set `PIMS_DB_IT=true`, `PIMS_FX_IT=true`, and the `PIMS_DB_*` credentials/URL. Run with a graphical display (or `xvfb-run -a mvn clean verify` on Linux). GitHub Actions configures both opt-ins and Xvfb automatically. See `docs/javafx-batch3.md`.
