@@ -5,6 +5,3 @@ out/
 !.env.example
 .DS_Store
 
-# Python release tooling
-__pycache__/
-*.pyc
